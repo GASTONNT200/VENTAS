@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Ventas - Gomitas, Bolos, Chocobananas y Helados</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800">
+
+    <!-- Cabecera -->
+    <header class="bg-gradient-to-r from-red-600 to-amber-500 text-white p-4 shadow-md sticky top-0 z-50">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-extrabold tracking-wide">MI NEGOCIO - CONTROL</h1>
+            <span class="bg-black bg-opacity-30 px-3 py-1 rounded-full text-xs font-semibold" id="indicator">Conectado Local</span>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto p-4 space-y-6 pb-24">
+
+        <!-- Selector de Fecha -->
+        <section class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+            <label class="block text-sm font-bold text-gray-700 mb-1">Seleccionar Fecha de Registro:</label>
+            <input type="date" id="selected-date" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-red-500 text-lg font-semibold bg-gray-50">
+            <div class="text-xs text-gray-500 mt-2 text-right font-medium" id="day-of-week"></div>
+        </section>
+
+        <!-- Formulario de Entrada Rápida -->
+        <section class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 space-y-4">
+            <h2 class="text-lg font-bold text-gray-900 border-b pb-2 flex items-center">
+                <span class="mr-2">➕</span> Registrar Venta
+            </h2>
+            
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">Producto / Opción:</label>
+                <select id="product-select" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-red-500 text-base bg-white">
+                    <optgroup label="✨ GOMITAS ENCHILADAS">
+                        <option value="1">Opción 1 ($0.75) - 8 gomitas</option>
+                        <option value="2">Opción 2 ($1.50) - 15 gomitas</option>
+                        <option value="3">Opción 3 ($3.00) - 25 gomitas</option>
+                        <option value="4">Opción 4 ($5.00) - 50 gomitas</option>
+                        <option value="5">Opción 5 ($10.00) - 100 gomitas</option>
+                    </optgroup>
+                    <optgroup label="🍧 BOLOS CREMOSOS GRANDES ($0.60)">
+                        <option value="6">Bolo Grande - Tango</option>
+                        <option value="7">Bolo Grande - Nutella</option>
+                        <option value="8">Bolo Grande - Galak</option>
+                        <option value="9">Bolo Grande - Coco</option>
+                        <option value="10">Bolo Grande - Bubaloo</option>
+                    </optgroup>
+                    <optgroup label="🍦 BOLOS CREMOSOS PEQUEÑOS ($0.30)">
+                        <option value="11">Bolo Pequeño - Galak</option>
+                        <option value="12">Bolo Pequeño - Chicle</option>
+                        <option value="13">Bolo Pequeño - Bubaloo</option>
+                        <option value="14">Bolo Pequeño - Manicho</option>
+                        <option value="15">Bolo Pequeño - Maní</option>
+                    </optgroup>
+                    <optgroup label="🍌 CHOCOBANANAS ($0.80)">
+                        <option value="16">Chocobanana ($0.80)</option>
+                    </optgroup>
+                    <optgroup label="🍨 HELADOS ($0.75)">
+                        <option value="17">Helado - Mangobiche</option>
+                        <option value="18">Helado - Maracuyá</option>
+                        <option value="19">Helado - Tamarindo</option>
+                        <option value="20">Helado - Frutas</option>
+                        <option value="21">Helado - Chamoy y Tajín</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Cantidad:</label>
+                    <input type="number" id="sale-quantity" value="1" min="1" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-red-500 text-center font-bold text-xl">
+                </div>
+                <div class="flex items-end">
+                    <button onclick="registrarVenta()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold p-3 rounded-lg shadow transition duration-200 active:scale-95 text-lg">
+                        Registrar
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resumen de Ganancias del Día (Separado en 4 categorías) -->
+        <section class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 space-y-4">
+            <h2 class="text-lg font-bold text-gray-900 border-b pb-2">📊 Ventas del Día</h2>
+            
+            <!-- Tarjetas de Totales por Categoría (2x2 Grid) -->
+            <div class="grid grid-cols-2 gap-3 text-center text-xs">
+                <div class="bg-orange-50 border border-orange-100 p-2.5 rounded-lg">
+                    <span class="text-[10px] text-orange-600 font-bold block">🌶️ GOMITAS</span>
+                    <span class="text-lg font-black text-orange-700" id="total-gomitas-dia">$0.00</span>
+                </div>
+                <div class="bg-blue-50 border border-blue-100 p-2.5 rounded-lg">
+                    <span class="text-[10px] text-blue-600 font-bold block">🍧 BOLOS (T/P)</span>
+                    <span class="text-lg font-black text-blue-700" id="total-bolos-dia">$0.00</span>
+                </div>
+                <div class="bg-yellow-50 border border-yellow-100 p-2.5 rounded-lg">
+                    <span class="text-[10px] text-yellow-600 font-bold block">🍌 CHOCOBANANAS</span>
+                    <span class="text-lg font-black text-yellow-700" id="total-chocobananas-dia">$0.00</span>
+                </div>
+                <div class="bg-pink-50 border border-pink-100 p-2.5 rounded-lg">
+                    <span class="text-[10px] text-pink-600 font-bold block">🍨 HELADOS</span>
+                    <span class="text-lg font-black text-pink-700" id="total-helados-dia">$0.00</span>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-3 rounded-lg flex justify-between items-center">
+                <span class="text-sm font-bold text-gray-600">💰 TOTAL GENERAL DEL DÍA:</span>
+                <span class="text-xl font-black text-green-600" id="day-total">$0.00</span>
+            </div>
+
+            <!-- Listado Detallado -->
+            <div id="day-sales-list" class="divide-y divide-gray-100 text-sm max-h-60 overflow-y-auto">
+                <p class="text-gray-400 py-4 text-center font-medium">Sin ventas registradas hoy.</p>
+            </div>
+        </section>
+
+        <!-- Resumen Acumulado de la Semana -->
+        <section class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h2 class="text-lg font-bold text-gray-900">📅 Reporte Semanal</h2>
+                <div class="text-right">
+                    <span class="text-[10px] text-gray-400 block font-bold">INGRESO TOTAL</span>
+                    <span class="text-xl font-extrabold text-blue-600" id="weekly-grand-total">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Desglose de Ganancia Semanal por Producto (Grid 2x2) -->
+            <div class="grid grid-cols-2 gap-3 text-center text-[10px] font-bold border-b pb-3">
+                <div class="bg-orange-50 border border-orange-100 p-2 rounded-lg">
+                    <span class="text-orange-600">Semana Gomitas:</span>
+                    <span class="block text-sm font-extrabold text-orange-700" id="weekly-gomitas-total">$0.00</span>
+                </div>
+                <div class="bg-blue-50 border border-blue-100 p-2 rounded-lg">
+                    <span class="text-blue-600">Semana Bolos:</span>
+                    <span class="block text-sm font-extrabold text-blue-700" id="weekly-bolos-total">$0.00</span>
+                </div>
+                <div class="bg-yellow-50 border border-yellow-100 p-2 rounded-lg">
+                    <span class="text-yellow-600">Semana Chocobananas:</span>
+                    <span class="block text-sm font-extrabold text-yellow-700" id="weekly-chocobananas-total">$0.00</span>
+                </div>
+                <div class="bg-pink-50 border border-pink-100 p-2 rounded-lg">
+                    <span class="text-pink-600">Semana Helados:</span>
+                    <span class="block text-sm font-extrabold text-pink-700" id="weekly-helados-total">$0.00</span>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-7 gap-1 text-center font-semibold text-xs text-gray-500">
+                <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center" id="weekly-days-grid">
+                <!-- Inyectado dinámicamente -->
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Catálogo Completo de Productos con etiquetas de grupo correspondientes
+        const CATALOGO = {
+            "1": { nombre: "Gomitas - Opción 1", precio: 0.75, cat: "Gomitas", grupo: "GOMITAS" },
+            "2": { nombre: "Gomitas - Opción 2", precio: 1.50, cat: "Gomitas", grupo: "GOMITAS" },
+            "3": { nombre: "Gomitas - Opción 3", precio: 3.00, cat: "Gomitas", grupo: "GOMITAS" },
+            "4": { nombre: "Gomitas - Opción 4", precio: 5.00, cat: "Gomitas", grupo: "GOMITAS" },
+            "5": { nombre: "Gomitas - Opción 5", precio: 10.00, cat: "Gomitas", grupo: "GOMITAS" },
+            "6": { nombre: "Bolo Grande - Tango", precio: 0.60, cat: "Bolos Grandes", grupo: "BOLOS" },
+            "7": { nombre: "Bolo Grande - Nutella", precio: 0.60, cat: "Bolos Grandes", grupo: "BOLOS" },
+            "8": { nombre: "Bolo Grande - Galak", precio: 0.60, cat: "Bolos Grandes", grupo: "BOLOS" },
+            "9": { nombre: "Bolo Grande - Coco", precio: 0.60, cat: "Bolos Grandes", grupo: "BOLOS" },
+            "10": { nombre: "Bolo Grande - Bubaloo", precio: 0.60, cat: "Bolos Grandes", grupo: "BOLOS" },
+            "11": { nombre: "Bolo Pequeño - Galak", precio: 0.30, cat: "Bolos Pequeños", grupo: "BOLOS" },
+            "12": { nombre: "Bolo Pequeño - Chicle", precio: 0.30, cat: "Bolos Pequeños", grupo: "BOLOS" },
+            "13": { nombre: "Bolo Pequeño - Bubaloo", precio: 0.30, cat: "Bolos Pequeños", grupo: "BOLOS" },
+            "14": { nombre: "Bolo Pequeño - Manicho", precio: 0.30, cat: "Bolos Pequeños", grupo: "BOLOS" },
+            "15": { nombre: "Bolo Pequeño - Maní", precio: 0.30, cat: "Bolos Pequeños", grupo: "BOLOS" },
+            "16": { nombre: "Chocobanana", precio: 0.80, cat: "Chocobananas", grupo: "CHOCOBANANAS" },
+            "17": { nombre: "Helado - Mangobiche", precio: 0.75, cat: "Helados", grupo: "HELADOS" },
+            "18": { nombre: "Helado - Maracuyá", precio: 0.75, cat: "Helados", grupo: "HELADOS" },
+            "19": { nombre: "Helado - Tamarindo", precio: 0.75, cat: "Helados", grupo: "HELADOS" },
+            "20": { nombre: "Helado - Frutas", precio: 0.75, cat: "Helados", grupo: "HELADOS" },
+            "21": { nombre: "Helado - Chamoy y Tajín", precio: 0.75, cat: "Helados", grupo: "HELADOS" }
+        };
+
+        let db = null;
+
+        // Inicialización de la Base de Datos Local persistente (IndexedDB)
+        const request = indexedDB.open("VentasGomitasDB", 1);
+
+        request.onerror = (event) => {
+            console.error("Error al iniciar base de datos:", event);
+            document.getElementById("indicator").innerText = "Error DB";
+            document.getElementById("indicator").className = "bg-red-600 px-3 py-1 rounded-full text-xs font-semibold";
+        };
+
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById("selected-date").value = hoy;
+            actualizarVista();
+        };
+
+        request.onupgradeneeded = (event) => {
+            const dbInstance = event.target.result;
+            const objectStore = dbInstance.createObjectStore("ventas", { keyPath: "id", autoIncrement: true });
+            objectStore.createIndex("fecha", "fecha", { unique: false });
+        };
+
+        document.getElementById("selected-date").addEventListener("change", actualizarVista);
+
+        function obtenerDiaSemanaLargo(fechaStr) {
+            const dias = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+            const fecha = new Date(fechaStr + 'T00:00:00');
+            return dias[fecha.getDay()];
+        }
+
+        function getStartAndEndOfWeek(dateStr) {
+            const current = new Date(dateStr + 'T00:00:00');
+            const day = current.getDay();
+            const distanceToMonday = day === 0 ? -6 : 1 - day;
+            const monday = new Date(current);
+            monday.setDate(current.getDate() + distanceToMonday);
+            
+            const days = [];
+            for(let i=0; i<7; i++) {
+                const tempDate = new Date(monday);
+                tempDate.setDate(monday.getDate() + i);
+                days.push(tempDate.toISOString().split('T')[0]);
+            }
+            return days;
+        }
+
+        function registrarVenta() {
+            if (!db) return;
+
+            const dateInput = document.getElementById("selected-date").value;
+            const productVal = document.getElementById("product-select").value;
+            const qtyVal = parseInt(document.getElementById("sale-quantity").value);
+
+            if (!dateInput || qtyVal <= 0) return;
+
+            const nuevaVenta = {
+                producto_id: productVal,
+                cantidad: qtyVal,
+                fecha: dateInput,
+                timestamp: Date.now()
+            };
+
+            const transaction = db.transaction(["ventas"], "readwrite");
+            const store = transaction.objectStore("ventas");
+            const addReq = store.add(nuevaVenta);
+
+            addReq.onsuccess = () => {
+                document.getElementById("sale-quantity").value = 1;
+                actualizarVista();
+            };
+        }
+
+        function eliminarVenta(id) {
+            if (!db) return;
+            const transaction = db.transaction(["ventas"], "readwrite");
+            const store = transaction.objectStore("ventas");
+            const deleteReq = store.delete(id);
+
+            deleteReq.onsuccess = () => {
+                actualizarVista();
+            };
+        }
+
+        function obtenerEmoji(grupo) {
+            switch(grupo) {
+                case 'GOMITAS': return '🌶️';
+                case 'BOLOS': return '🍧';
+                case 'CHOCOBANANAS': return '🍌';
+                case 'HELADOS': return '🍦';
+                default: return '📦';
+            }
+        }
+
+        function actualizarVista() {
+            const dateInput = document.getElementById("selected-date").value;
+            document.getElementById("day-of-week").innerText = obtenerDiaSemanaLargo(dateInput);
+
+            const transaction = db.transaction(["ventas"], "readonly");
+            const store = transaction.objectStore("ventas");
+            const index = store.index("fecha");
+            const requestAll = index.getAll(IDBKeyRange.only(dateInput));
+
+            requestAll.onsuccess = () => {
+                const ventasDia = requestAll.result;
+                const container = document.getElementById("day-sales-list");
+                
+                let totalDia = 0;
+                let totalGomitasDia = 0;
+                let totalBolosDia = 0;
+                let totalChocobananasDia = 0;
+                let totalHeladosDia = 0;
+
+                if (ventasDia.length === 0) {
+                    container.innerHTML = `<p class="text-gray-400 py-4 text-center font-medium">Sin ventas registradas hoy.</p>`;
+                } else {
+                    container.innerHTML = "";
+                    ventasDia.sort((a, b) => b.timestamp - a.timestamp);
+                    
+                    ventasDia.forEach(venta => {
+                        const item = CATALOGO[venta.producto_id];
+                        const subtotal = item.precio * venta.cantidad;
+                        
+                        // Clasificar ganancia del día
+                        totalDia += subtotal;
+                        if (item.grupo === "GOMITAS") {
+                            totalGomitasDia += subtotal;
+                        } else if (item.grupo === "BOLOS") {
+                            totalBolosDia += subtotal;
+                        } else if (item.grupo === "CHOCOBANANAS") {
+                            totalChocobananasDia += subtotal;
+                        } else if (item.grupo === "HELADOS") {
+                            totalHeladosDia += subtotal;
+                        }
+
+                        const emoji = obtenerEmoji(item.grupo);
+
+                        const row = document.createElement("div");
+                        row.className = "flex justify-between items-center py-3 border-b border-gray-100 last:border-0";
+                        row.innerHTML = `
+                            <div class="flex-1 pr-2">
+                                <p class="font-bold text-gray-800 text-sm flex items-center">
+                                    <span class="mr-1.5">${emoji}</span>
+                                    ${item.nombre}
+                                </p>
+                                <p class="text-xs text-gray-500">${venta.cantidad} x $${item.precio.toFixed(2)}</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="font-bold text-gray-900">${subtotal.toFixed(2)}</span>
+                                <button onclick="eliminarVenta(${venta.id})" class="text-red-500 hover:text-red-700 bg-red-50 p-2 rounded-lg hover:bg-red-100 font-bold transition">
+                                    🗑️
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(row);
+                    });
+                }
+
+                // Renderizar totales clasificados del día
+                document.getElementById("day-total").innerText = `$${totalDia.toFixed(2)}`;
+                document.getElementById("total-gomitas-dia").innerText = `$${totalGomitasDia.toFixed(2)}`;
+                document.getElementById("total-bolos-dia").innerText = `$${totalBolosDia.toFixed(2)}`;
+                document.getElementById("total-chocobananas-dia").innerText = `$${totalChocobananasDia.toFixed(2)}`;
+                document.getElementById("total-helados-dia").innerText = `$${totalHeladosDia.toFixed(2)}`;
+                
+                calcularReporteSemanal(dateInput);
+            };
+        }
+
+        function calcularReporteSemanal(dateInput) {
+            const semanaFechas = getStartAndEndOfWeek(dateInput);
+            const gridContainer = document.getElementById("weekly-days-grid");
+            gridContainer.innerHTML = "";
+
+            const transaction = db.transaction(["ventas"], "readonly");
+            const store = transaction.objectStore("ventas");
+
+            let promesasTotales = semanaFechas.map(fecha => {
+                return new Promise((resolve) => {
+                    const index = store.index("fecha");
+                    const req = index.getAll(IDBKeyRange.only(fecha));
+                    req.onsuccess = () => {
+                        let sumaTotal = 0;
+                        let sumaGomitas = 0;
+                        let sumaBolos = 0;
+                        let sumaChocobananas = 0;
+                        let sumaHelados = 0;
+                        
+                        req.result.forEach(v => {
+                            const p = CATALOGO[v.producto_id];
+                            if(p) {
+                                const st = p.precio * v.quantity || p.precio * v.cantidad;
+                                sumaTotal += st;
+                                if(p.grupo === "GOMITAS") sumaGomitas += st;
+                                if(p.grupo === "BOLOS") sumaBolos += st;
+                                if(p.grupo === "CHOCOBANANAS") sumaChocobananas += st;
+                                if(p.grupo === "HELADOS") sumaHelados += st;
+                            }
+                        });
+                        resolve({ fecha, total: sumaTotal, gomitas: sumaGomitas, bolos: sumaBolos, chocobananas: sumaChocobananas, helados: sumaHelados });
+                    };
+                });
+            });
+
+            Promise.all(promesasTotales).then(resultados => {
+                let granTotalSemana = 0;
+                let granGomitasSemana = 0;
+                let granBolosSemana = 0;
+                let granChocobananasSemana = 0;
+                let granHeladosSemana = 0;
+                
+                resultados.forEach(res => {
+                    granTotalSemana += res.total;
+                    granGomitasSemana += res.gomitas;
+                    granBolosSemana += res.bolos;
+                    granChocobananasSemana += res.chocobananas;
+                    granHeladosSemana += res.helados;
+                    
+                    const esSeleccionado = (res.fecha === dateInput);
+                    
+                    const cell = document.createElement("div");
+                    cell.className = `p-2 rounded-lg border flex flex-col justify-center items-center cursor-pointer transition ${esSeleccionado ? 'bg-amber-100 border-amber-500 ring-2 ring-amber-300' : 'bg-gray-50 border-gray-100'}`;
+                    cell.onclick = () => {
+                        document.getElementById("selected-date").value = res.fecha;
+                        actualizarVista();
+                    };
+                    cell.innerHTML = `
+                        <span class="text-[10px] text-gray-400 block">${res.fecha.slice(8,10)}</span>
+                        <span class="text-xs font-extrabold text-gray-800 tracking-tight mt-0.5">$${res.total.toFixed(1)}</span>
+                    `;
+                    gridContainer.appendChild(cell);
+                });
+
+                // Renderizar totales semanales clasificados
+                document.getElementById("weekly-grand-total").innerText = `$${granTotalSemana.toFixed(2)}`;
+                document.getElementById("weekly-gomitas-total").innerText = `$${granGomitasSemana.toFixed(2)}`;
+                document.getElementById("weekly-bolos-total").innerText = `$${granBolosSemana.toFixed(2)}`;
+                document.getElementById("weekly-chocobananas-total").innerText = `$${granChocobananasSemana.toFixed(2)}`;
+                document.getElementById("weekly-helados-total").innerText = `$${granHeladosSemana.toFixed(2)}`;
+            });
+        }
+    </script>
+</body>
+</html>
